@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoom Clone - Room</title>
+    <!-- Modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Real-time communication libraries -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    
+    <style>
+        body {
+            /* Clean dark theme */
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            padding: 1rem 2rem;
+            background-color: #242424;
+            border-bottom: 1px solid #333;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 300px);
+            grid-auto-rows: 250px;
+            gap: 15px;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+        }
+
+        /* Styling for the video elements we will add later */
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            background-color: #000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            /* Flip the local video so it acts like a mirror */
+            transform: scaleX(-1);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: #242424;
+            border-top: 1px solid #333;
+        }
+
+        .controls button {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            background-color: #444;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .controls button:hover {
+            background-color: #555;
+        }
+        
+        /* Red state when video/audio is turned off */
+        .controls button.active {
+            background-color: #ea4335; 
+        }
+        .controls button.active:hover {
+            background-color: #c53929;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Zoom Clone</h2>
+        <p style="color: #aaa; font-size: 0.9rem;">Room ID: <%= roomId %></p>
+    </div>
+
+    <div class="main-content">
+        <!-- Videos will be injected here via JavaScript -->
+        <div id="video-grid"></div>
+    </div>
+
+    <!-- Zoom-style Control Bar -->
+    <div class="controls">
+        <button id="mute-button" onclick="toggleMute()">Mute Microphone</button>
+        <button id="video-button" onclick="toggleVideo()">Stop Camera</button>
+    </div>
+
+    <script>
+        // Store room id in a global variable to use in our client JS later
+        const ROOM_ID = "<%= roomId %>";
+    </script>
+    <!-- Our custom logic -->
+    <script src="/script.js" defer></script>
+</body>
+</html>

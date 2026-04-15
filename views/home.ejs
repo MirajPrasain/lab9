@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoom Clone - Home</title>
+    <!-- Modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* Rich Mesh Gradient Background */
+            background: linear-gradient(135deg, #091a24, #122a3a, #1a4159);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            /* Glassmorphism Effect */
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 50px;
+            gap: 50px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            max-width: 900px;
+            width: 90%;
+        }
+
+        .left-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .left-col h1 {
+            font-size: 3.5rem;
+            margin: 0;
+            margin-bottom: 20px;
+            /* Sleek Gradient Text */
+            background: linear-gradient(to right, #ffffff, #a0c4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .left-col p {
+            font-size: 1.1rem;
+            color: #b0c4de;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .primary-btn {
+            background-color: #2D8CFF; /* Zoom Blue */
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(45, 140, 255, 0.3);
+        }
+
+        .primary-btn:hover {
+            background-color: #1a73e8;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(45, 140, 255, 0.5);
+        }
+
+        .join-group {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .join-group input {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.25);
+            color: white;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .join-group input:focus {
+            border-color: #2D8CFF;
+            box-shadow: 0 0 0 3px rgba(45, 140, 255, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .join-group button {
+            background-color: transparent;
+            color: #8da2bb;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 0 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .join-group button:hover {
+            color: white;
+            border-color: white;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .right-col {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .camera-preview {
+            width: 100%;
+            height: 350px;
+            border-radius: 18px;
+            background-color: #000;
+            object-fit: cover;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            transform: scaleX(-1); /* Mirror effect */
+            transition: opacity 0.5s ease;
+            opacity: 0; /* Fade in once loaded */
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px;
+            }
+            .join-group {
+                flex-direction: column;
+            }
+            .join-group button {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="left-col">
+            <h1>Zoom</h1>
+            <p>Premium peer-to-peer video conferencing.<br>Fast, secure, and right in your browser.</p>
+            
+            <div class="action-btns">
+                <a href="/create-meeting" class="primary-btn">Start New Meeting</a>
+                
+                <div class="join-group">
+                    <input type="text" id="room-id" placeholder="Enter Meeting Code...">
+                    <button onclick="joinRoom()">Join</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <video id="preview-video" class="camera-preview" autoplay playsinline muted></video>
+        </div>
+    </div>
+
+    <script>
+        // Camera Preview Logic
+        const previewVideo = document.getElementById('preview-video');
+        
+        // Grab only the video to show as a preview
+        navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false 
+        }).then(stream => {
+            previewVideo.srcObject = stream;
+            // Fade in effect
+            previewVideo.onloadedmetadata = () => {
+                previewVideo.style.opacity = 1;
+            };
+        }).catch(err => {
+            console.error("Failed to get local preview stream", err);
+        });
+
+        // Join Meeting Logic
+        function joinRoom() {
+            const roomId = document.getElementById('room-id').value.trim();
+            if (roomId) {
+                window.location.href = '/' + roomId;
+            }
+        }
+
+        // Allow pressing 'Enter' on the input field
+        document.getElementById('room-id').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                joinRoom();
+            }
+        });
+    </script>
+</body>
+</html>
